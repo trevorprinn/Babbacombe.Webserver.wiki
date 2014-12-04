@@ -16,6 +16,7 @@ is all that is required to create a server that will serve up documents and file
 
 ## Server setup ##
 Before starting the server there are a number of properties that might need to be set up in addition.
+
 ### Port
 This is not a property, but can be passed in as a parameter to the `HttpServer` constructor. For example,
 ```C#
@@ -31,7 +32,7 @@ This allows several prefixes, including several ports, to be used to initialise 
 
 Alternatively, an [HttpAppServer]() could be created, allowing the option of different session classes to be used for each port. 
 
-### Base Folder
+### Base Folder <a name="ServerBaseFolder"></a>
 By default, the root folder of the files served up is the folder containing the entry assembly. Setting the `BaseFolder` property allows a different root folder to be set.
  
 ### Tracking Sessions
@@ -57,7 +58,7 @@ but can be modified. (The different cases are specified for when the server is r
 ### Exception Trapping
 The server runs almost all of its code, including the code it calls in the application assembly, in background threads. If any errors in these threads are not trapped, the server could well terminate, even if a top level error trap is set up to catch them.
 
-By default, the server will catch all exceptions that occur in any of its threads and raise them as `Exception` events on the `HttpServer` object, which should always allow the server to keep running (unless there is a condition like out of memory or an overflow on the stack).
+By default, the server will catch all exceptions that occur in any of its threads and raise them as `Exception` events on the `HttpServer` object, which should always allow the server to keep running (unless there is a condition like out of memory or a stack overflow).
 
 This facility can be turned off, allowing exceptions to be caught in the normal way, by setting the `TrapExceptions` property to false. It's hard to think of any reason why anyone would ever want to do this.
 
@@ -85,3 +86,22 @@ namespace MyApp {
 will cause the server to create and call into `MyApp.MyHandler` objects when required.
 
 ## Session Classes
+A session object contains a `Context` property (an [HttpListenerContext](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext%28v=vs.110%29.aspx) object), which in turn contains the Request and Response objects. The base class implements a number of properties and methods to make access to parts of the Request and Response easier, as well as others to manage request handlers.
+
+### Request Handler properties
+There are 4 properties that manage the creation and calling of request handlers:
+- HandlerAssembly - the assembly that contains the `HttpRequestHandler` class(es), which defaults to the session class's assembly.
+- HandlerNamespace - the namespace of the request handler(s), which defaults to the session class's namespace.
+- ClassParameter - the query string parameter that will contain the class name of the request handler, defaults to "c"
+- MethodParameter - the query string parameter that will contain the method name to call in the request handler, defaults to "m"
+
+These properties are read-only, and must be overridden to be changed.
+
+### Session Create
+All session objects are created using reflection through a paramaterless constructor. As a result, not all properties may be set up during construction (e.g. the Context). If a class derived from `HttpSession` needs to set itself up when it is created it should override `OnCreated` (or add a handler for the `Created` event), which is called after the object has been fully initialised.
+
+### BaseFolder
+The session has a `BaseFolder` property, which works in the same way as the server's [BaseFolder](#ServerBaseFolder) property.
+
+### Requests
+The full [Request object](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext.request%28v=vs.110%29.aspx) is available from `HttpSession.Context.Request` during the Respond method (which includes calls to request handlers).  
