@@ -103,5 +103,54 @@ All session objects are created using reflection through a paramaterless constru
 ### BaseFolder
 The session has a `BaseFolder` property, which works in the same way as the server's [BaseFolder](#ServerBaseFolder) property.
 
+### Respond
+The core of the session class is the `Respond()` method. This is called when a request is received, and the `Context` property has been set. When it returns, the response is sent to the client (unless it has already been sent during the Respond call).
+
+The base implementation carries out 2 main functions:
+- If the query string in the request url contains class and method parameters it creates or retrieves the request handler and calls the method.
+- Otherwise, it attempts to serve up the requested file to the client.
+
+The intention is that the base `Respond()` method would always be called in an override, and it would only be overridden to add functions, such as logging of request urls or response statuses.
+
 ### Requests
-The full [Request object](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext.request%28v=vs.110%29.aspx) is available from `HttpSession.Context.Request` during the Respond method (which includes calls to request handlers).  
+The full [Request object](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext.request%28v=vs.110%29.aspx) is available from `HttpSession.Context.Request` during the Respond method (which includes calls to request handlers), but the session has properties and methods to make access easier to some parts of it.
+
+The `QueryItems` property contains the data from the query string in the request url. Note that, unlike the query string parser in .net, items without a value appear as names with a null value in the `QueryItems` collection, rather than as values with no name. Query Items can be enumerated, or read as named array items, e.g.
+```C#
+string postcode = QueryItems["Postcode"];
+```
+
+### Serving files
+Before attempting to send a file the session will call its `OnFileRequested` method (and it's associated `FileRequested` event), allowing the session to change the default behaviour. If `OnFileRequested` is overridden, it should first call the base method to set up the `FileRequestedEventArgs` object. Only the `Filename `property is set initially, The properties of event args are:
+- `Filename` - the full path of the requested filename. The file may or may not exist. If it is null, none of the default files have been found. This value can be changed during the call to change the file that is served.
+- `Contents` - if set, this is sent as the response instead of sending the file.
+- `Document` - if set, this is sent as the response instead of sending the file.
+- `Stream` - if set, the stream is read and sent as the response instead of sending the file.
+- `LeaveStream` - if `Stream` is set, setting this to true will cause the session to not dispose of the stream after sending the data. The default is false.
+
+The `Document` property allows the session to load an xhtml template and fill it in with data (possibly by creating an `HttpPage` document).
+
+### Responses
+The session object contains several methods to simplify sending a response, as well as those available using `OnFileRequested`.
+
+If its `Response` property is set, then the string in it will be sent as the response after the `Respond()` call completes. This can be set in several other ways, such as calling `SetXmlResponse()` to set it to an xml value, or calling the `Send()` method of an `HttpPage` object.
+
+### Close
+The session object has a `Close()` method. If this is called, the session will be disposed of after the response is sent. This can be used to close a session immediately, rather than waiting for it to expire, if the client signals that it is no longer required (most likely by making an Ajax call when the client is closed).
+
+## Request Handlers
+Request Handlers are classes derived from `HttpRequestHandler` that allow a client to run methods within the application. Normally a request handler would be created the first time it is required, cached within the session so that it can be re-used for subsequent requests, and methods within it called automatically by the base `HttpSession.Respond()` method when a suitable url is requested by the client.
+
+Request Handlers are normally defined within the same assembly and namespace as the `HttpSession` class that calls them. Sometimes this is the only reason why `HttpSession` is overridden.
+
+A request handler method is called if the url's query string contains the class and method parameters. For example
+*http://myhost?c=MyHandler&m=MyMethod*
+would cause an instance of `MyHandler` to be created and its `MyMethod` method called. The response should either be sent or set up to be sent during the method call.
+
+Further parameters can be sent by the client, either in the url, in which case they can be accessed through the session's `QueryItems` property, or in posted data, which can be obtained by calling the request handler's `GetPostedItems()` method. Note that this method should be called only once during the method call as it reads the posted data stream.
+
+If other data has been posted by the client, such as an xml document, this can be read by using the `GetPostStream()` method. If it is known that the data is text and small enough to be read into memory it can be obtained more easily by calling `ReadPostStream()`, which returns it as a string. If the data has been sent from a form using
+
+>enc-type="multipart/form-data
+
+a [[MultipartManager]] object should be created to read it.
