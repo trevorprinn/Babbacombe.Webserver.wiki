@@ -1,4 +1,4 @@
-## A Basic server ##
+## A Basic server <a name="Basic"></a>
 To create a web server, the minimum an application needs to do is to create an `HttpServer` object and call its start method.
 
 For example,
@@ -17,7 +17,7 @@ is all that is required to create a server that will serve up documents and file
 ## Server setup ##
 Before starting the server there are a number of properties that might need to be set up in addition.
 
-### Port
+### Port <a name="Port"></a>
 This is not a property, but can be passed in as a parameter to the `HttpServer` constructor. For example,
 ```C#
 var ws = new HttpServer(8080);
@@ -35,17 +35,17 @@ Alternatively, an [HttpAppServer]() could be created, allowing the option of dif
 ### Base Folder <a name="ServerBaseFolder"></a>
 By default, the root folder of the files served up is the folder containing the entry assembly. Setting the `BaseFolder` property allows a different root folder to be set.
  
-### Tracking Sessions
+### Tracking Sessions <a name="TrackingSessions"></a>
 By default, the server will create a BabSession cookie (stored in `HttpSession.SessionID`) for each client that connects to it, and use this to track the client so that all requests from it are processed by the same session object. Setting `TrackSessions` to false will cause it to create a new session for each request, discarding each one immediately.
 
-### Session Expiry
+### Session Expiry <a name="SessionExpiry"></a>
 There are two properties controlling the expiry of session objects.
 `SessionsExpiryTime` defines how long a persistent session will be kept around since its last use before it is disposed of. The default is 1 hour.
 `SessionsExpiryInterval` defines how often sessions are checked to see which have expired. The default is 5 minutes.
 
 Expired sessions are disposed of. If a further request is received from a client with a session id that has expired, a new session is created for it. (Some extra handling may be added for this case in a later release).
 
-### Default filenames
+### Default filenames <a name="DefaultFilenames"></a>
 If no file (and no request handler) is specified in an url the server looks through a list of filenames for a default file to serve up. This list is initially
 
 1. index.htm
@@ -55,7 +55,7 @@ If no file (and no request handler) is specified in an url the server looks thro
 
 but can be modified. (The different cases are specified for when the server is run on linux).
 
-### Exception Trapping
+### Exception Trapping <a name="ExceptionTrapping"></a>
 The server runs almost all of its code, including the code it calls in the application assembly, in background threads. If any errors in these threads are not trapped, the server could well terminate, even if a top level error trap is set up to catch them.
 
 By default, the server will catch all exceptions that occur in any of its threads and raise them as `Exception` events on the `HttpServer` object, which should always allow the server to keep running (unless there is a condition like out of memory or a stack overflow).
@@ -64,7 +64,7 @@ This facility can be turned off, allowing exceptions to be caught in the normal 
 
 When an otherwise untrapped exception does occur while processing a request the server will send a response with status 500 (Internal Server Error) and send an error page to the client. If the server's `RespondWithExceptionDetails` property is set to true (the defaults is false) details of the exception will be included in the page. This may be useful for debugging, but should normally be switched off in a release version of the application (because the application should log all of its exceptions itself).
 
-### Session Type
+### Session Type <a name="SessionType" />
 By default, the server will create a base `HttpSession` object to manage requests from each client. A server that needs to do anything more than simply serve up files will need to derive its own session class from `HttpSession`, and pass it to the server through the `SessionType` property before `Start` is called on the server.
 
 It is perfectly reasonable to create a derived session class that has nothing in it. If all it need to do above the base implementation is to create request handlers then declaring it in the same namespace and assembly as the handlers, and passing its type to the server, will automatically cause the handlers to be called. For example,
@@ -85,10 +85,10 @@ namespace MyApp {
 ```
 will cause the server to create and call into `MyApp.MyHandler` objects when required.
 
-## Session Classes
+## Session Classes <a name="SessionClasses"/>
 A session object contains a `Context` property (an [HttpListenerContext](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext%28v=vs.110%29.aspx) object), which in turn contains the Request and Response objects. The base class implements a number of properties and methods to make access to parts of the Request and Response easier, as well as others to manage request handlers.
 
-### Request Handler properties
+### Request Handler properties <a name="RequestHandlerProperties"/>
 There are 4 properties that manage the creation and calling of request handlers:
 - HandlerAssembly - the assembly that contains the `HttpRequestHandler` class(es), which defaults to the session class's assembly.
 - HandlerNamespace - the namespace of the request handler(s), which defaults to the session class's namespace.
@@ -97,13 +97,13 @@ There are 4 properties that manage the creation and calling of request handlers:
 
 These properties are read-only, and must be overridden to be changed.
 
-### Session Create
+### Session Create <a name="SessionCreate"/>
 All session objects are created using reflection through a paramaterless constructor. As a result, not all properties may be set up during construction (e.g. the Context). If a class derived from `HttpSession` needs to set itself up when it is created it should override `OnCreated` (or add a handler for the `Created` event), which is called after the object has been fully initialised.
 
-### BaseFolder
-The session has a `BaseFolder` property, which works in the same way as the server's [BaseFolder](#ServerBaseFolder) property.
+### BaseFolder <a name="SessionBaseFolder"/>
+The session has a `BaseFolder` property, which works in the same way as the server's [BaseFolder](#ServerBaseFolder) property. It defaults to the server's `BaseFolder` but can be modified.
 
-### Respond
+### Respond <a name="Respond"/>
 The core of the session class is the `Respond()` method. This is called when a request is received, and the `Context` property has been set. When it returns, the response is sent to the client (unless it has already been sent during the Respond call).
 
 The base implementation carries out 2 main functions:
@@ -112,7 +112,7 @@ The base implementation carries out 2 main functions:
 
 The intention is that the base `Respond()` method would always be called in an override, and it would only be overridden to add functions, such as logging of request urls or response statuses.
 
-### Requests
+### Requests <a name="Requests"/>
 The full [Request object](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext.request%28v=vs.110%29.aspx) is available from `HttpSession.Context.Request` during the Respond method (which includes calls to request handlers), but the session has properties and methods to make access easier to some parts of it.
 
 The `QueryItems` property contains the data from the query string in the request url. Note that, unlike the query string parser in .net, items without a value appear as names with a null value in the `QueryItems` collection, rather than as values with no name. Query Items can be enumerated, or read as named array items, e.g.
@@ -120,7 +120,7 @@ The `QueryItems` property contains the data from the query string in the request
 string postcode = QueryItems["Postcode"];
 ```
 
-### Serving files
+### Serving files <a name="ServingFiles"/>
 Before attempting to send a file the session will call its `OnFileRequested` method (and it's associated `FileRequested` event), allowing the session to change the default behaviour. If `OnFileRequested` is overridden, it should first call the base method to set up the `FileRequestedEventArgs` object. Only the `Filename `property is set initially, The properties of event args are:
 - `Filename` - the full path of the requested filename. The file may or may not exist. If it is null, none of the default files have been found. This value can be changed during the call to change the file that is served.
 - `Contents` - if set, this is sent as the response instead of sending the file.
@@ -130,15 +130,15 @@ Before attempting to send a file the session will call its `OnFileRequested` met
 
 The `Document` property allows the session to load an xhtml template and fill it in with data (possibly by creating an `HttpPage` document).
 
-### Responses
+### Responses <a name="Responses"/>
 The session object contains several methods to simplify sending a response, as well as those available using `OnFileRequested`.
 
 If its `Response` property is set, then the string in it will be sent as the response after the `Respond()` call completes. This can be set in several other ways, such as calling `SetXmlResponse()` to set it to an xml value, or calling the `Send()` method of an `HttpPage` object.
 
-### Close
+### Closing <a name="Close"/>
 The session object has a `Close()` method. If this is called, the session will be disposed of after the response is sent. This can be used to close a session immediately, rather than waiting for it to expire, if the client signals that it is no longer required (most likely by making an Ajax call when the client is closed).
 
-## Request Handlers
+## Request Handlers <a name="RequestHandlers"/>
 Request Handlers are classes derived from `HttpRequestHandler` that allow a client to run methods within the application. Normally a request handler would be created the first time it is required, cached within the session so that it can be re-used for subsequent requests, and methods within it called automatically by the base `HttpSession.Respond()` method when a suitable url is requested by the client.
 
 Request Handlers are normally defined within the same assembly and namespace as the `HttpSession` class that calls them. Sometimes this is the only reason why `HttpSession` is overridden.
