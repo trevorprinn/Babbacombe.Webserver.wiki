@@ -98,7 +98,7 @@ There are 4 properties that manage the creation and calling of request handlers:
 These properties are read-only, and must be overridden to be changed.
 
 ### Session Create <a name="SessionCreate"/>
-All session objects are created using reflection through a paramaterless constructor. As a result, not all properties may be set up during construction (e.g. the Context). If a class derived from `HttpSession` needs to set itself up when it is created it should override `OnCreated` (or add a handler for the `Created` event), which is called after the object has been fully initialised.
+All session objects are created using reflection through a parameterless constructor. As a result, not all properties may be set up during construction (e.g. the Context). If a class derived from `HttpSession` needs to set itself up when it is created it should override `OnCreated` (or add a handler for the `Created` event), which is called after the object has been fully initialised.
 
 ### BaseFolder <a name="SessionBaseFolder"/>
 The session has a `BaseFolder` property, which works in the same way as the server's [BaseFolder](#ServerBaseFolder) property. It defaults to the server's `BaseFolder` but can be modified.
