@@ -27,3 +27,5 @@
 	4. [Request Handlers](Creating a server#RequestHandlers)
 5. [[MultipartManager]]
 6. [[Running Multiple Apps]]
+	1. [Setting up an app server](Running Multiple Apps#SettingUp)
+2. [[Exception Handling]]
