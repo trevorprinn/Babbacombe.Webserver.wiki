@@ -1,0 +1,7 @@
+The Babbacombe webserver is licenced under the LGPL V2.1 licence.
+
+This means that you can distribute and call the library in commercial software without any licence requirements being placed on your application. This is less restrictive than, say, GPL 3 which would require the same licence to be placed on your code, and require you to make all of the code of your application available to customers and allow them to resell it. You do, however, need to supply the source code of the webserver library to anyone you distribute your app to.
+
+It also means that you can modify the webserver and distribute your modified copy with your application, provided that your copy of the library is also licenced with LGPL 2.1 (or a more restrictive licence, such as GPL 3, if you wish). That requires you to distribute your modifications to this library to anyone you distribute your application to.
+
+In practice, to supply/distribute the source code, all you need to do is supply a link to it. A link to my repository at http://github.com/trevorprinn/Babbacombe.Webserver is sufficient, together with my copyright notice.
