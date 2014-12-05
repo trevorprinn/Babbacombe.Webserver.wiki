@@ -9,8 +9,10 @@ In practice, to supply/distribute the source code, all you need to do is supply 
 To meet the licence requirements, what I recommend you do is to add a notice along the lines of
 
 > Parts of this application are
-> Copyright Babbacombe Computers Ltd 2014
+> Copyright © Babbacombe Computers Ltd 2014
 > See http://github.com/trevorprinn/Babbacombe.Webserver
 > for source code and licencing information.
 
-to the About Box in your application, or to the information displayed when a console app is started up. If your app is something like a service that has no UI, then just include the information somewhere n your distribution.
+to the About Box in your application, or to the information displayed when a console app is started up. If your application is something like a service that has no UI, then just include the information somewhere in your distribution.
+
+If you are in any doubt about what the licence requires, or if you are developing for an organisation that requires the library to have a non-GPL licence, please email me at trev@babbacom.com.
