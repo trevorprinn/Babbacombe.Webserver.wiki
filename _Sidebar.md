@@ -23,6 +23,7 @@
 		5. [Requests](Creating a server#Requests)
 		6. [Serving Files](Creating a server#ServingFiles)
 		7. [Responses](Creating a server#Responses)
+		8. [Redirecting](Creating a server#Redirect)
 		8. [Closing](Creating a server#Close)
 	4. [Request Handlers](Creating a server#RequestHandlers)
 5. [[MultipartManager]]
