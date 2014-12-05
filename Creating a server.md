@@ -24,13 +24,13 @@ var ws = new HttpServer(8080);
 ```
 would start the server on port 8080, rather than the default of 80.
 
-If there is a requirement to listen on more than one port, there are two options. One is to create a derived `HttpServer` class and use the constructor
+If there is a requirement to listen on more than one port, there are two options. One is to create a class derived from `HttpServer` and use the constructor
 ```C#
 protected HttpServer(IEnumerable<string> prefixes)
 ```
 This allows several prefixes, including several ports, to be used to initialise the server. See the [HttpListener documentation](http://msdn.microsoft.com/en-us/library/system.net.httplistener%28v=vs.110%29.aspx) for more details.
 
-Alternatively, an [HttpAppServer]() could be created, allowing the option of different session classes to be used for each port. 
+Alternatively, an [HttpAppServer](Running Multiple Apps) could be created, allowing the option of different session classes to be used for each port. 
 
 ### Base Folder <a name="ServerBaseFolder"></a>
 By default, the root folder of the files served up is the folder containing the entry assembly. Setting the `BaseFolder` property allows a different root folder to be set.
@@ -62,12 +62,12 @@ By default, the server will catch all exceptions that occur in any of its thread
 
 This facility can be turned off, allowing exceptions to be caught in the normal way, by setting the `TrapExceptions` property to false. It's hard to think of any reason why anyone would ever want to do this.
 
-When an otherwise untrapped exception does occur while processing a request the server will send a response with status 500 (Internal Server Error) and send an error page to the client. If the server's `RespondWithExceptionDetails` property is set to true (the defaults is false) details of the exception will be included in the page. This may be useful for debugging, but should normally be switched off in a release version of the application (because the application should log all of its exceptions itself).
+When an otherwise untrapped exception does occur while processing a request the server will send a response with status 500 (Internal Server Error) and send an error page to the client. If the server's `RespondWithExceptionDetails` property is set to true (the default is false) details of the exception will be included in the page. This may be useful for debugging, but should normally be switched off in a release version of the application (because the application should log all of its exceptions itself).
 
 ### Session Type <a name="SessionType" />
 By default, the server will create a base `HttpSession` object to manage requests from each client. A server that needs to do anything more than simply serve up files will need to derive its own session class from `HttpSession`, and pass it to the server through the `SessionType` property before `Start` is called on the server.
 
-It is perfectly reasonable to create a derived session class that has nothing in it. If all it need to do above the base implementation is to create request handlers then declaring it in the same namespace and assembly as the handlers, and passing its type to the server, will automatically cause the handlers to be called. For example,
+It is perfectly reasonable to create a derived session class that has nothing in it. If all it needs to do above the base implementation is to create request handlers then declaring it in the same namespace and assembly as the handlers, and passing its type to the server, will automatically cause the handlers to be called. For example,
 ```C#
 namespace MyApp {
 	class HttpSession : Babbacombe.Webserver.HttpSession { }
