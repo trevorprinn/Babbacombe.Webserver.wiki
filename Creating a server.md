@@ -135,6 +135,9 @@ The session object contains several methods to simplify sending a response, as w
 
 If its `Response` property is set, then the string in it will be sent as the response after the `Respond()` call completes. This can be set in several other ways, such as calling `SetXmlResponse()` to set it to an xml value, or calling the `Send()` method of an `HttpPage` object.
 
+### Redirecting <a name="Redirect"/>
+The response sent back to a request can be a redirection, telling the client to request another page. For example, after processing a "Logout" request, the server might want the browser to re-request the front page of the application. This can be done by calling the session's `Redirect()` method, and passing it the required url. The session's `TopUrl` property is handy for constructing this. 
+
 ### Closing <a name="Close"/>
 The session object has a `Close()` method. If this is called, the session will be disposed of after the response is sent. This can be used to close a session immediately, rather than waiting for it to expire, if the client signals that it is no longer required (most likely by making an Ajax call when the client is closed).
 
