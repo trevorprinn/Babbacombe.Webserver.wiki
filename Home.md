@@ -26,3 +26,5 @@ It is not primarily designed for providing database applications although, by ex
 - Easy access to query items within an url and to posted data.
 - Automatically routes requests to app provided request handler classes and methods, if the request url's query string provides suitable parameters (useful for managing posted data and ajax requests).
 - Automatic persistence of request handler objects within a session.
+
+These facilities are demonstrated within the [[Sample App]] provided.
