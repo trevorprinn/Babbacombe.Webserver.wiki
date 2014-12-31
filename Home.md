@@ -1,6 +1,8 @@
 # Babbacombe.Webserver #
 
-The Babbacombe Webserver is a small, lean webserver implemented in a dll. It is designed to be included in C# applications that require one or more network interfaces. It works unchanged on Windows, on Linux using Mono and (I hope) on Android/iOS using Xamarin.
+The Babbacombe Webserver is a small, lean webserver implemented in a dll. It is designed to be included in C# applications that require one or more network interfaces. It works unchanged on Windows and on Linux using Mono.
+
+(It does not work with Xamarin, as that contains no implementation of System.Web, which is used by this project).
 
 The basic server implementation in the dll does not provide any security whatsoever. It is designed to be used within a trusted intranet, or over a VPN, and **must not** be connected directly to the internet.
 
