@@ -1,5 +1,5 @@
 A multipart manager object can be created to simplify managing data sent from a client form using
->enc-type="multipart/form-data
+>enc-type="multipart/form-data"
 
 This encoding type is commonly used for file uploads, and the `MultipartManager` is designed to handle these without needing to read the entire data stream into memory first.
 
