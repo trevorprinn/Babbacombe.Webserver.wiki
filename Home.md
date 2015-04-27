@@ -30,3 +30,6 @@ It is not primarily designed for providing database applications although, by ex
 - Automatic persistence of request handler objects within a session.
 
 These facilities are demonstrated within the [[Sample App]] provided.
+
+The library is available from the Babbacombe myget (nuget) feed
+https://www.myget.org/F/babbacom-feed/api/v2
