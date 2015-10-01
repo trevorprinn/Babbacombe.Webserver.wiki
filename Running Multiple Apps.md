@@ -31,7 +31,7 @@ The servers processing
 
 could even be running in 2 separate C# applications in entirely separate processes.
 
-## Setting up an app server <a name="SettingUp"/>
+## Setting up an app server <a name="SettingUp"></a>
 `HttpAppServer` is derived from `HttpServer`, so much of it is the same. The differences are mainly in how it is initialised.
 
 Rather than just specifying a port and a session type to create to process requests, an `HttpAppServer` needs to be given a list of application definitions, `HttpApplicationDef` objects, in its constructor.
