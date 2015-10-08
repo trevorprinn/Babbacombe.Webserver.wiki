@@ -26,6 +26,8 @@
 		8. [Redirecting](Creating a server#Redirect)
 		8. [Closing](Creating a server#Close)
 	4. [Request Handlers](Creating a server#RequestHandlers)
+		1. [Request Handler Method Parameters](Creating a server#MethodParameters)
+5. [Creating Http Pages](HttpPage)
 5. [[MultipartManager]]
 6. [[Running Multiple Apps]]
 	1. [Setting up an app server](Running Multiple Apps#SettingUp)

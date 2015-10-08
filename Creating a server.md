@@ -53,7 +53,7 @@ If no file (and no request handler) is specified in an url the server looks thro
 1. index.html
 1. Index.html
 
-but can be modified. (The different cases are specified for when the server is run on linux).
+but can be modified by modifying the list in `DefaultFilenames`. (The different cases are specified for when the server is run on linux).
 
 ### Exception Trapping <a name="ExceptionTrapping"></a>
 The server runs almost all of its code, including the code it calls in the application assembly, in background threads. If any errors in these threads are not trapped, the server could well terminate, even if a top level error trap is set up to catch them.
@@ -108,9 +108,9 @@ The core of the session class is the `Respond()` method. This is called when a r
 
 The base implementation carries out 2 main functions:
 - If the query string in the request url contains class and method parameters it creates or retrieves the request handler and calls the method.
-- Otherwise, it attempts to serve up the requested file to the client.
+- Otherwise, it attempts to serve up the requested file to the client. If the file requested in the url has an .html extension, is a valid XML document, and contains an *httpage* element within the root element, the server will attempt to create a user-defined `HttpPage` object, and allow the session to modify it before sending it. See [[HttpPage]].
 
-The intention is that the base `Respond()` method would always be called in an override, and it would only be overridden to add functions, such as logging of request urls or response statuses.
+The intention is that the base `Respond()` method would always be called in an override, and it would only be overridden to add functions such as logging of request urls or response statuses.
 
 ### Requests <a name="Requests"></a>
 The full [Request object](http://msdn.microsoft.com/en-us/library/system.net.httplistenercontext.request%28v=vs.110%29.aspx) is available from `HttpSession.Context.Request` during the Respond method (which includes calls to request handlers), but the session has properties and methods to make access easier to some parts of it.
@@ -121,14 +121,27 @@ string postcode = QueryItems["Postcode"];
 ```
 
 ### Serving files <a name="ServingFiles"></a>
-Before attempting to send a file the session will call its `OnFileRequested` method (and it's associated `FileRequested` event), allowing the session to change the default behaviour. If `OnFileRequested` is overridden, it should first call the base method to set up the `FileRequestedEventArgs` object. Only the `Filename `property is set initially, The properties of event args are:
-- `Filename` - the full path of the requested filename. The file may or may not exist. If it is null, none of the default files have been found. This value can be changed during the call to change the file that is served.
-- `Contents` - if set, this is sent as the response instead of sending the file.
-- `Document` - if set, this is sent as the response instead of sending the file.
-- `Stream` - if set, the stream is read and sent as the response instead of sending the file.
-- `LeaveStream` - if `Stream` is set, setting this to true will cause the session to not dispose of the stream after sending the data. The default is false.
+Before attempting to send a file the session will call its `OnFileRequested` method (and it's associated `FileRequested` event), allowing the session to change the default behaviour. If `OnFileRequested` is overridden, it should first call the base method to set up the `FileRequestedEventArgs` object. Only the `Filename` property is set initially, The properties of event args are:
+
+|Property|Description
+|----------|---
+|`Filename`|The full path of the requested filename. The file may or may not exist. If it is null, none of the default files have been found. This value can be changed during the call to change the file that is served.
+|`Contents`|If set, this is sent as the response instead of sending the file.
+|`Document`|If set, this is sent as the response instead of sending the file.
+|`Stream`|If set, the stream is read and sent as the response instead of sending the file.
+|`LeaveStream`|If `Stream` is set, setting this to true will cause the session to not dispose of the stream after sending the data. The default is false.
 
 The `Document` property allows the session to load an xhtml template and fill it in with data (possibly by creating an `HttpPage` document).
+
+If none of these are set (i.e. the default handling) the server will check whether an `HttpPage` has been requested and, if so, construct it and allow it to be modified before automatically sending it. Otherwise, the file will simply be sent (or a 404 status if it is not found).
+
+An `HttpPage` is requested if:
+
+1. The requested file has an .html extension
+1. And, the file is a valid XML document (assumed to be of DOCTYPE html)
+1. And, the document contains an *httppage* element as a child of the root element (i.e. at the same level as the *html* element).
+
+See [[HttpPage]] for details on how this can be used.
 
 ### Responses <a name="Responses"></a>
 The session object contains several methods to simplify sending a response, as well as those available using `OnFileRequested`.
@@ -144,16 +157,25 @@ The session object has a `Close()` method. If this is called, the session will b
 ## Request Handlers <a name="RequestHandlers"></a>
 Request Handlers are classes derived from `HttpRequestHandler` that allow a client to run methods within the application. Normally a request handler would be created the first time it is required, cached within the session so that it can be re-used for subsequent requests, and methods within it called automatically by the base `HttpSession.Respond()` method when a suitable url is requested by the client.
 
-Request Handlers are normally defined within the same assembly and namespace as the `HttpSession` class that calls them. Sometimes this is the only reason why `HttpSession` is overridden.
+Request Handlers are similar to MVC's Controller classes.
+
+Request Handlers would normally be defined within the same assembly and namespace as the `HttpSession` class that calls them. Sometimes this would be the only reason why `HttpSession` is overridden.
 
 A request handler method is called if the url's query string contains the class and method parameters. For example
 *http://myhost?c=MyHandler&m=MyMethod*
 would cause an instance of `MyHandler` to be created and its `MyMethod` method called. The response should either be sent or set up to be sent during the method call.
 
-Further parameters can be sent by the client, either in the url, in which case they can be accessed through the session's `QueryItems` property, or in posted data, which can be obtained by calling the request handler's `GetPostedItems()` method. Note that this method should be called only once during the method call as it reads the posted data stream.
+Further parameters can be sent by the client, either in the url, in which case they can be accessed from the `QueryItems` property of the session or request handler, or in posted data, which can be obtained from the `PostedItems` property of the session of the request handler.
 
 If other data has been posted by the client, such as an xml document, this can be read by using the `GetPostStream()` method. If it is known that the data is text and small enough to be read into memory it can be obtained more easily by calling `ReadPostStream()`, which returns it as a string. If the data has been sent from a form using
 
 >enc-type="multipart/form-data
 
-a [[MultipartManager]] object should be created to read it.
+a [[MultipartManager]] object should be created to read, parse and process it.
+
+### Request Handler Method Parameters <a href="MethodParameters"></a>
+If a request handler method has parameters the server will attempt to copy either `QueryItems` or `PostedItems` into them. `PostedItems` is used if the query is a POST and the content type is "application/x-www-form-urlencoded", otherwise `QueryItems` is used.
+ 
+If a parameter name is the same as a name in the items list, the server attempts to copy the item into the parameter. If a parameter is an object, the server attempts to copy the items into properties of the object that have the same name as the item. If the string in the item cannot be copied over into a parameter or property with the same name, the attempt is either not made or any exceptions that do occur are ignored. 
+
+This mechanism is similar to the default handling of parameters in MVC using the `ModelBinder` class, but is not currently quite as sophisticated, as it does not copy items that have '.' characters in their names into properties further down the object hierarchy. It is also not possible to override it and use your own binder classes.  

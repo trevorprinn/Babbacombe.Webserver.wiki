@@ -14,7 +14,7 @@ Intended uses include:
 - Upload facilities.
 - Download facilities.
 
-It is not primarily designed for providing database applications although, by extending the `HttpPage` class in particular, it could be used for applications of that sort.
+It is not primarily designed for providing database applications although, by using and extending the `HttpPage` class in particular, it can be used for applications of that sort.
 
 ## Main facilities ##
 
@@ -28,6 +28,8 @@ It is not primarily designed for providing database applications although, by ex
 - Easy access to query items within an url and to posted data.
 - Automatically routes requests to app provided request handler classes and methods, if the request url's query string provides suitable parameters (useful for managing posted data and ajax requests).
 - Automatic persistence of request handler objects within a session.
+
+There is no intention to add many of the facilities of MVC to the Webserver, but some MVC like facilities are implemented in it. Request Handlers are essentially the same as MVC's Controller classes, and a simple version of the MVC ModelBinder allows query or posted data items to be copied directly into parameters of the Request Handler methods. There is no equivalent of MVC's cshtml files; instead pages can be constructed, using a View Model if desired, and modified as XML documents before sending. 
 
 These facilities are demonstrated within the [[Sample App]] provided.
 
