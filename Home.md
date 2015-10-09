@@ -25,11 +25,11 @@ It is not primarily designed for providing database applications although, by us
 - Automatic provision of files, e.g. html, scripts and files for download.
 - Hooks to allow files, such as pages, to be created or modified before sending.
 - Handling of uploaded files, either directly from posted data or from multipart form data (using streams, so minimal use of memory even with large files).
-- Easy access to query items within an url and to posted data.
+- Easy access to query items within an url and to posted data, either through request properties or view models.
 - Automatically routes requests to app provided request handler classes and methods, if the request url's query string provides suitable parameters (useful for managing posted data and ajax requests).
 - Automatic persistence of request handler objects within a session.
 
-There is no intention to add many of the facilities of MVC to the Webserver, but some MVC like facilities are implemented in it. Request Handlers are essentially the same as MVC's Controller classes, and a simple version of the MVC ModelBinder allows query or posted data items to be copied directly into parameters of the Request Handler methods. There is no equivalent of MVC's cshtml files; instead pages can be constructed, using a View Model if desired, and modified as XML documents before sending. 
+There is no intention to add some of the more advanced facilities of MVC to the Webserver, but some MVC like facilities are implemented in it. Request Handlers are essentially the same as MVC's Controller classes, and a simple version of the MVC ModelBinder allows query or posted data items to be copied directly into parameters of the Request Handler methods. There is no equivalent of MVC's cshtml files; instead pages can be constructed, using a View Model if desired, and modified as XML documents before sending. 
 
 These facilities are demonstrated within the [[Sample App]] provided.
 
