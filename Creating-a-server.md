@@ -72,7 +72,7 @@ It is perfectly reasonable to create a derived session class that has nothing in
 namespace MyApp {
 	class HttpSession : Babbacombe.Webserver.HttpSession { }
 
-	class MyHandler : RequestHandler {
+	class MyHandler : HttpRequestHandler {
 		public void MyMethod() {
 			...
 		}
